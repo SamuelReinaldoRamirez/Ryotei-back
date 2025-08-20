@@ -1,0 +1,55 @@
+@extends('admin.layouts.app')
+@section('title', 'Users')
+@section('content')
+    <section class="content">
+        <div class="row">
+            <div class="col-12">
+                <div class="box table-responsive">
+                    <div class="box-header with-border">
+                        <div class="row">
+
+                            <div class="col-6">
+                                <h2> @lang('pages_names.user_faq') </h2>
+                            </div>
+
+                            @if (auth()->user()->can('add-faq'))
+                            <div class="col-6 text-right">
+                                <a href="{{ url('/user-create') }}" class="btn btn-primary btn-md">
+                                    <i class="mdi mdi-plus-circle mr-2"></i>@lang('pages_names.add_user_faq')
+                                </a>
+                            </div>
+                            @endif
+                        </div>
+                    </div>
+                    <div id="js-faq-partial-target">
+                        <include-fragment src="user-fetch">
+                            <span style="text-align: center;font-weight: bold;">@lang('view_pages.loading')</span>
+                        </include-fragment>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="{{ asset_url('assets/js/fetchdata.min.js') }}"></script>
+        <script>
+            $(function() {
+                $('body').on('click', '.pagination a', function(e) {
+                    e.preventDefault();
+                    var url = $(this).attr('href');
+                    $.get(url, $('#search').serialize(), function(data) {
+                        $('#js-faq-partial-target').html(data);
+                    });
+                });
+                $('#search').on('click', function(e) {
+                    e.preventDefault();
+                    var search_keyword = $('#search_keyword').val();
+                    console.log(search_keyword);
+                    fetch('user-fetch?search=' + search_keyword)
+                        .then(response => response.text())
+                        .then(html => {
+                            document.querySelector('#js-faq-partial-target').innerHTML = html
+                        });
+                });
+            });
+        </script>
+@endsection
